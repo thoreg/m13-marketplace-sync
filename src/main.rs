@@ -1,17 +1,8 @@
 use anyhow::{Context, Result};
-use clap::Parser;
 use reqwest::header::{AUTHORIZATION, HeaderMap, HeaderValue};
 use serde::Deserialize;
 use dotenv::dotenv;
 use std::env;
-
-/// CLI arguments
-#[derive(Parser, Debug)]
-struct Args {
-    /// Dry run: only validation, no final upload
-    #[arg(long, default_value_t = false)]
-    dry: bool,
-}
 
 /// JSON for expected data
 #[derive(Deserialize, Debug)]
@@ -67,10 +58,11 @@ async fn main() -> Result<()> {
     }
 
     println!("\nTotal offers processed: {}", total_count);
-    Ok(())  // 2check
+    Ok(())  // 2check (()) => meaning: success but to return value (void) -> () is called "unit type"
 }
 
 // 2check usize vs u32
+// usize depends on arch (can be 32bit or 64bit) vs u32 is always 32bit
 fn print_offers(offers: &[Offer], start_idx: usize) {
     for (idx, offer) in offers.iter().enumerate() {
         println!(
@@ -89,6 +81,8 @@ async fn fetch_offers(client: &reqwest::Client, url: &str) -> Result<(OffersResp
         .send()
         .await
         .context("Failed to send request")?; // 2check context() ?
+        // is a method from the anyhow crate
+        // catches error -> customized error message to make debugging easier ...
 
     // extract next url from response header
     let next_url = extract_next_link(&response);
@@ -104,6 +98,9 @@ async fn fetch_offers(client: &reqwest::Client, url: &str) -> Result<(OffersResp
 
 fn extract_next_link(response: &reqwest::Response) -> Option<String> {
     // 2check and_then
+    // => method of Option and Result
+    // executes only if a value is existent/found (Option::Some)
+    // or if foo was successful (Result::Ok)
     response
         .headers()
         .get("link")
